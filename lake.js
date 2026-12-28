@@ -41,7 +41,17 @@ const wishes=Object.assign(Object.create(null),{"Renze": null, "Sarah": null, "K
   const result=await res.json()
   return Response.json(result,{status:result.status||200})
  }
- window.midnightBridge={ready,request,logout,login:(email,password)=>{logout();return signIn('password',{email,password})}}
+ async function timerTicket(){
+  if(!session)throw Error('Sign in again as Renze1.')
+  if(session.expires_at*1000<Date.now()+60000){
+   pending??=signIn('refresh_token',{refresh_token:session.refresh_token}).finally(()=>pending=null)
+   await pending
+  }
+  const r=await fetch(url+'/rest/v1/rpc/wish_timer_ticket',{method:'POST',headers:{...headers,Authorization:'Bearer '+session.access_token},body:'{}',signal:AbortSignal.timeout(9000)})
+  if(!r.ok)throw Error('Install scheduler.sql in Supabase once, then sign back in as Renze1.')
+  return r.json()
+ }
+ window.midnightBridge={ready,request,logout,timerTicket,login:(email,password)=>{logout();return signIn('password',{email,password})}}
 })()
 
 const $=id=>document.getElementById(id),screenCtx=$('sky').getContext('2d'),pic=new Image(),plate=document.createElement('canvas'),b=plate.getContext('2d'),music=$('music'),rand=Math.random,pi=Math.PI,sin=Math.sin,cos=Math.cos,clamp=x=>Math.min(1,Math.max(x,0)),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
@@ -1693,6 +1703,11 @@ function adminPanel(id){
   if(panel.tagName==='DETAILS')panel.open=current
   button.setAttribute('aria-pressed',String(current))
  }
+ if(id==='schedulePanel'){
+  if(!$('invitation').value)$('invitation').value='Happy New Year, everyone! ✨ Join me on the lake for the countdown and fireworks at midnight Philippine time. '+location.origin+location.pathname
+  $('timerInstall').open=document.documentElement.dataset.wishTimer!=='2'
+  refreshQueue()
+ }else closeSchedule()
  $('manage').scrollTop=0
 }
 for(const button of document.querySelectorAll('#manage .tools button')){
@@ -2013,3 +2028,101 @@ $('save').onclick=async()=>{
  catch{note(location.origin+location.pathname)}
 }
 
+
+
+/* Local Messenger companion. Admin tickets are single-use and expire quickly. */
+let scheduleEpoch=0
+const queueState=msg=>$('queueState').textContent=msg
+function closeSchedule(){
+ scheduleEpoch++
+ $('jobList').replaceChildren();$('invitation').value='';queueState('')
+}
+$('manage').addEventListener('close',closeSchedule)
+function philippineTime(value){
+ return new Date(value+8*3600000).toISOString().slice(0,16)
+}
+async function sendCommand(request){
+ if(!admin||me!=='Renze1')throw Error('Sign in as Renze1.')
+ if(document.documentElement.dataset.wishTimer!=='2')throw Error('WishTimer isn’t connected. Follow the setup steps below.')
+ const proof=await bridge.timerTicket()
+ if(!admin||!$('manage').open||$('schedulePanel').hidden)throw Error('Schedule closed.')
+ const id=crypto.randomUUID()
+ return new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>finish(null,'No response. Refresh to check the schedule before retrying.'),13000)
+  function finish(value,error){
+   clearTimeout(timer);window.removeEventListener('message',receive)
+   if(error)reject(Error(error));else resolve(value)
+  }
+  function receive(e){
+   if(e.origin!==location.origin||e.source!==window||e.data?.source!=='wish-reply'||e.data.id!==id)return
+   const r=e.data.response
+   finish(r,r?.ok?'':r?.error||'Extension unavailable. Reload the site.')
+  }
+  window.addEventListener('message',receive)
+  window.postMessage({source:'wish-request',id,request:{...request,proof}},location.origin)
+ })
+}
+async function refreshQueue(command=null){
+ if(!admin||$('schedulePanel').hidden)return
+ const epoch=++scheduleEpoch
+ $('reloadQueue').disabled=true;$('jobList').inert=true
+ queueState(command?'Saving…':'Checking this computer…')
+ try{
+  if(command)await sendCommand(command)
+  if(epoch!==scheduleEpoch)return
+  const result=await sendCommand({op:'list'})
+  if(epoch!==scheduleEpoch||!admin)return
+  $('jobList').replaceChildren()
+  for(const job of result.jobs)renderJob(job)
+  const count=result.jobs.filter(j=>j.state==='Scheduled').length
+  queueState(result.jobs.length?count+' scheduled · '+result.jobs.filter(j=>j.state==='Linked').length+' ready to schedule':'Connected. Link a draft in Messenger to get started.')
+  if(!command)$('prepareDraft').open=!result.jobs.length
+ }catch(e){
+  if(epoch===scheduleEpoch)queueState(e.message)
+ }finally{
+  if(epoch===scheduleEpoch){$('reloadQueue').disabled=false;$('jobList').inert=false}
+ }
+}
+function renderJob(job){
+ const card=document.createElement('article')
+ const add=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;card.append(node);return node}
+ add('strong',job.title)
+ add('p',job.state+(job.time?' · '+philippineTime(job.time).replace('T',' ')+' PHT':''))
+ const queued=job.state==='Scheduled'
+ if(job.text){
+  add('pre',job.text)
+  const label=add('label','Send time in the Philippines')
+  const input=document.createElement('input');input.type='datetime-local'
+  input.min=philippineTime(Date.now()+91000)
+  input.value=job.time?philippineTime(job.time):[philippineTime(Date.now()+660000),'2026-12-31T23:50'].sort().pop()
+  label.append(input)
+  add('button',queued?'Reschedule':'Schedule send').onclick=()=>{
+   const time=Date.parse(input.value+':00+08:00')
+   if(!(time>Date.now()+30000))return queueState('Choose a future time at least 30 seconds ahead.')
+   if(confirm('Automatically send to '+job.title+' on '+input.value.replace('T',' ')+' Philippine time?\n\n'+job.text+'\n\nCheck the correct account, recipient and text-only draft before confirming.'))
+    refreshQueue({op:'schedule',id:job.id,previous:job.time,time,title:job.title,text:job.text})
+  }
+ }
+ if(job.state!=='Checking draft'){
+  const action=queued?'Cancel send':job.text?'Unlink draft':'Dismiss'
+  add('button',action).onclick=()=>{
+   if(!job.text||confirm(action+' for '+job.title+'? The Messenger draft will stay in the chat.'))refreshQueue({op:'remove',id:job.id})
+  }
+ }
+ $('jobList').append(card)
+}
+$('reloadQueue').onclick=()=>refreshQueue()
+$('manualPlan').onclick=()=>{if(admin)present('plan')}
+$('copyDraft').onclick=async()=>{
+ if(!admin)return
+ try{await navigator.clipboard.writeText($('invitation').value);queueState('Copied. Paste it into your Messenger group.')}
+ catch{$('invitation').select();queueState('Copy the selected invitation.')}
+}
+$('visitMessenger').onclick=()=>{if(admin)window.open('https://www.facebook.com/messages/','_blank','noopener,noreferrer')}
+
+$('goSchedule').onclick=()=>{
+ if(!admin)return
+ $('plan').close()
+ if(!$('manage').open)openAdmin()
+ adminPanel('schedulePanel')
+}
