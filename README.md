@@ -1,47 +1,201 @@
-# Midnight Wishes · Starlit
+<div align="center">
 
-## Upgrade from Nocturne or Everyone
+# 🌙 Midnight Wishes
+### ✦ Starlit Edition · New Year 2027 ✦
 
-1. Run only update-wishes.sql in your project’s Supabase SQL Editor. It compares each original wish and quote separately, keeps edited fields, and leaves seating, access, notes, and the shared finale alone. It reports the number of guests updated. Repeating the update returns zero if nothing changed.
-2. Replace index.html and lake.js together on GitHub Pages. Keep config.js and .nojekyll. Leave the SQL files out of the public site because they contain the roster and starter letters.
-3. Reload the site. Sign in as renze1 and open Admin > Messages to review any letter. For new guests, enter their own wish and quote under Admin > Guests.
+*Under the same sky, beneath a thousand lights,*
+*we welcome another chapter together.*
 
-## Local boat layout
+[![Live Website](https://img.shields.io/badge/Visit-Midnight%20Wishes-17203f?style=for-the-badge&logo=github&logoColor=ffe0ac)](https://hoshi-hikarin2208.github.io/newyear/)
 
-Choose Everyone > Shuffle view or Admin > Boats > Shuffle view. It also works during Preview everyone. This changes only the positions you see, never the people, seats or database. A new page load starts with a new layout. The same layout is reused while the lake syncs. The layout adapts as the fleet grows or the screen changes size.
+![HTML5](https://img.shields.io/badge/HTML5-171c32?style=flat-square&logo=html5)
+![CSS3](https://img.shields.io/badge/CSS3-171c32?style=flat-square&logo=css3)
+![JavaScript](https://img.shields.io/badge/JavaScript-171c32?style=flat-square&logo=javascript)
+![Supabase](https://img.shields.io/badge/Supabase-171c32?style=flat-square&logo=supabase)
+![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-171c32?style=flat-square&logo=github)
 
-## New installation
-1. Extract the ZIP into a fresh folder. The Supabase URL and publishable key are already in config.js.
-2. Open https://supabase.com/dashboard/project/khxasgammljgpwmblmnq/sql/new and run the entire supabase.sql. This creates the new seating chart without importing previous arrival timestamps. It preserves existing letters and notes. Boat 1 starts with Renze and Sarah, unless Sarah is blocked. Running the update restores the pair and re-seats anyone displaced from Boat 1. The other boats stay on the lake. Existing Renze1 access is preserved.
-3. If the last query shows admin_linked = 0, open Authentication > Users in this project and create or choose your own confirmed account. Copy the User UID. Paste renze1.sql in a separate private query. Replace the placeholder with your UID inside the quotes, then run. Check the returned UID. If admin_linked = 1 and the correct user is already assigned, skip this step.
-4. Open index.html using Live Server. For GitHub Pages upload index.html, lake.js, config.js and .nojekyll to main at the root. Set Pages to main and /(root). Refresh with Ctrl+Shift+R after replacing old files. Never commit private SQL edits, passwords or secret keys.
-5. Use renze1 and your assigned Supabase Auth email and password. The admin panel opens automatically. Renze is the display name on the boat, board and personal letter. Signing in as Renze alone is disabled. Everyone else, including Sarah, enters by roster name.
+</div>
 
-## Seating
-- Renze and Sarah appear together in the center boat. They do not need to sign in first. Neither person gets a duplicate seat on arrival. Manual admin moves are respected until you reset seating.
-- Admin > Boats > Preview everyone shows all eligible guests only to the admin. Exit preview returns to the seating editor. Add everyone fills available seats and adds the rest in pairs on the shared lake. To board just one guest, choose their name and press Add to lake. Blocked names are skipped.
-- Each boat has two seats. Arrivals fill a half-full boat first, even if another boat has been removed. A new boat appears only when every existing boat is full. Boat numbers are shared. Water positions vary per visit. Above 19 boats use the Boats button to see the next group.
-- Signing out ends a session but leaves the passenger on the lake as a record of their visit. Updates reach other active tabs about every six seconds.
-- In Admin > Boats, tap a name and then an open seat to move, or another passenger to swap. Select Unseat passenger to remove one person. Remove boat unseats its occupants. Reset to pair removes all other boats without deleting any notes or wishes. These actions keep names, letters, and notes. Unseated visitors can sign in again. An empty boat disappears. Use Board as Renze if you are still logged in and want to return.
-- Admin > Guests saves their name, wish, quote and avatar without boarding them. Use a unique name starting with a letter. A guest can join immediately after saving. Open Messages to edit a guest’s letter or change the fireworks greeting. Block access unseats someone and prevents new logins until Restore access. Renze cannot be blocked.
-- Name-only access is not identity verification. Anyone who knows a guest name can use it and read that wish. Shared voice and text notes can be read by other participants. Keep confidential information off the lake. Renze1 is the sole verified admin.
-- The Data API must expose the public schema and the midnight_lake function. Keep midnight_private unexposed. If the page reports missing setup, run supabase.sql in the correct project and refresh. Offline preview does not post notes or add seats.
+---
 
-## Watching the show
-Choose Watch the fireworks for a preview without a guest login. It does not change seating. Use Back to entrance to return. Guests can tap the open sky to launch their own firework during the show. The live countdown uses Philippine time (Asia/Manila, UTC+8).
+## ✨ About
 
-After the final wish, passenger names stay above the boats. Tap Replay at the top left to restart, or tap the sky to reveal controls. Shared notes use Philippine time. Messenger reminders are scheduled in Philippine time and your calendar will display the equivalent instant in your device’s time zone. Sending is manual.
+**Midnight Wishes** is an interactive New Year experience created to celebrate the arrival of 2027 with the people who made the past year meaningful.
 
-## Default greeting
-Replace index.html and lake.js together. Existing custom Supabase fireworks messages still take priority. To use the new greeting if you saved a custom one, select Fireworks message in the admin editor and paste these lines.
+Set beneath a moonlit sky, surrounded by blooming sakura trees, drifting clouds, and a peaceful lake, every visitor becomes part of a shared celebration.
 
-Welcome to 2027, everyone!
-Wherever this year takes us,
-I hope we find the courage to begin,
-the patience to try again,
-and friends to share the little wins.
-Good luck on the journey ahead.
-I’m cheering for every one of you.
-Happy New Year!
+Each person has a seat.
+Each name has a story.
+Each wish carries a little piece of hope.
 
-With reduced motion enabled, the breeze slows and text fades without the foreground cloud.
+This project was made as a small gift for friends, classmates, and everyone who became part of the journey.
+
+---
+
+## 🎆 Features
+
+### A Living, Cinematic World
+
+- High-definition ASCII-inspired scenery
+- Animated sakura blossoms and swaying branches
+- Drifting clouds and glowing moonlight
+- Fireflies, falling petals, and shooting stars
+- Layered mountains and distant village lights
+- Dynamic water reflections and ripples
+
+### A Shared Lake
+
+- Personalized guest experiences
+- Randomized boat placement
+- Two passengers per boat
+- Natural floating and buoyancy animations
+- Distance-based boat scaling
+- Shared passenger updates
+- Individual New Year letters and quotes
+
+### The Midnight Celebration
+
+- Live countdown synchronized with Philippine time
+- Cinematic countdown sequence
+- Multiple firework patterns and colors
+- Explosion lighting and sound effects
+- Firework reflections across the lake
+- Animated messages passing through clouds
+- Interactive fireworks and replay controls
+
+### The Wish Board
+
+- Leave handwritten-style digital notes
+- Record and share voice messages
+- Read wishes from other visitors
+- Automatically updated shared messages
+- Personalized note ownership
+
+### Additional Features
+
+- Background music and ambient effects
+- Fullscreen viewing
+- Mobile-friendly interface
+- Adaptive graphics performance
+- Reduced-motion support
+- Persistent cloud storage
+
+---
+
+## 🕛 The Countdown
+
+<div align="center">
+
+### December 31, 2026 → January 1, 2027
+
+**12:00 AM · Philippine Standard Time**
+
+`Asia/Manila · UTC+8`
+
+</div>
+
+The countdown follows Philippine time regardless of the visitor's location.
+
+When midnight arrives, the sky comes alive with fireworks, music, and a special message welcoming everyone into the new year.
+
+---
+
+## 🛶 How to Experience It
+
+1. Visit the website.
+2. Enter your registered name.
+3. Open your personal New Year letter.
+4. Find your boat on the lake.
+5. Leave a message on the wish board.
+6. Enjoy the scenery and wait for midnight.
+
+You can also select **Watch the fireworks** to experience the celebration without entering a name.
+
+For the best experience, enable sound and fullscreen mode.
+
+---
+
+## 🛠️ Built With
+
+| Technology | Purpose |
+|------------|---------|
+| HTML5 | Website structure |
+| CSS3 | Styling and visual transitions |
+| JavaScript | Interactivity and animation |
+| Canvas API | Scenery, particles, and fireworks |
+| Web Audio API | Sound effects |
+| MediaRecorder API | Voice messages |
+| Supabase | Shared data and storage |
+| GitHub Pages | Website hosting |
+
+---
+
+## 🎨 Design Philosophy
+
+Midnight Wishes combines the nostalgic charm of ASCII art with soft cinematic lighting and interactive animation.
+
+Every detail was designed to capture the feeling of sitting beside a quiet lake, watching the sky change colors, and waiting for the first moments of a new beginning.
+
+The goal was to create something peaceful, personal, and memorable.
+
+---
+
+## 💌 A Message for Everyone
+
+> As 2026 comes to an end, I hope you take a moment to
+> appreciate how far you've come.
+>
+> Through every challenge, every quiet victory, every
+> unexpected change, and every moment you thought you
+> couldn't make it through, you're still here.
+>
+> As we welcome 2027, I wish you the courage to pursue
+> your dreams, the strength to overcome difficult days,
+> and the happiness you deserve.
+>
+> Wherever life takes us, I hope we carry the memories
+> we've made and continue growing into the people
+> we've always wanted to become.
+>
+> Good luck on your upcoming journey.
+> I'm rooting for every single one of you.
+>
+> **Happy New Year, and welcome to 2027.** ✨
+
+---
+
+## 🔒 Privacy
+
+Midnight Wishes is intended for a personal celebration.
+
+Guest access is name-based. Please respect other people's names, letters, and messages.
+
+The wish board is shared among participants. Avoid posting sensitive or confidential information.
+
+---
+
+## 🌸 Acknowledgements
+
+To everyone who became part of my 2026,
+
+Thank you for the laughter, the conversations, the memories, and even the little moments you might have forgotten.
+
+Some of those moments meant more than you probably realized.
+
+This little corner of the internet is dedicated to all of you.
+
+---
+
+<div align="center">
+
+### ✦ Made with love, late nights, and a little bit of magic. ✦
+
+**Created by [Renze](https://github.com/Hoshi-hikarin2208)**
+
+*December 2026*
+
+🌙
+
+**See you under the same sky in 2027.**
+
+</div>
