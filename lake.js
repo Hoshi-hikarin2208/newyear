@@ -1304,6 +1304,43 @@ $('addPerson').onsubmit=async event=>{
   $('boardingName').value=name;$('addStatus').textContent=name+' can enter by name, or you can add them under Arrange boats.'
  }catch(e){$('addStatus').textContent=e.message}finally{busy=false}
 }
+;(()=>{
+ const button=document.createElement('button'),file=document.createElement('input'),status=document.createElement('p')
+ button.type='button';button.textContent='Import guests (.json)'
+ file.type='file';file.accept='.json';file.hidden=true
+ status.setAttribute('role','status')
+ $('addPerson').after(button,file,status)
+ const allowed=()=>admin&&me==='Renze1'&&$('manage').open
+ button.onclick=()=>{if(allowed()&&!busy){file.value='';file.click()}}
+ file.onchange=async()=>{
+  const source=file.files[0]
+  if(!allowed()||busy||!source)return
+  let added=0,skipped=0
+  busy=true;button.disabled=true
+  try{
+   if(source.size>150000)throw Error('Choose a smaller roster file.')
+   const rows=JSON.parse(await source.text())
+   if(!Array.isArray(rows)||!rows.length||rows.length>100)throw Error('Choose a roster of 1–100 guests.')
+   for(const r of rows){
+    if(!r||typeof r.name!=='string'||!/^[\p{L}][\p{L}\d _-]{0,29}$/u.test(r.name)||typeof r.message!=='string'||!r.message.trim()||r.message.length>500||typeof r.quote!=='string'||!r.quote.trim()||r.quote.length>200||!['cap','short','long','bun'].includes(r.avatar))throw Error('Invalid guest record. Review the file.')
+   }
+   if(!allowed())return
+   await lake(null,true)
+   const seen=new Set(people.map(n=>n.toLowerCase()).concat(['renze','renze1']))
+   const fresh=rows.filter(r=>{const key=r.name.toLowerCase();if(seen.has(key))return false;seen.add(key);return true})
+   skipped=rows.length-fresh.length
+   if(fresh.length&&(!allowed()||!confirm('Add '+fresh.length+' guests? Existing names skipped: '+skipped+'\n\n'+fresh.map(r=>r.name).join(', ')+'\n\nAnyone entering a guest name can read its letter.')))return
+   for(const {name,message,quote,avatar} of fresh){
+    if(!allowed())throw Error('Import stopped.')
+    status.textContent='Adding '+name+' ('+(added+1)+' of '+fresh.length+')…'
+    await lake({action:'add',name,message,quote,avatar},true)
+    added++
+   }
+   status.textContent=added+' added · '+skipped+' skipped. Review letters in Messages.'
+  }catch(e){status.textContent=added+' added. '+e.message+' You can retry the file.'}
+  finally{busy=false;button.disabled=false;file.value=''}
+ }
+})()
 $('nextFleet').onclick=()=>{pageIndex=(pageIndex+1)%Math.max(1,Math.ceil(displayGroups().length/19));refreshBoats()}
 // Coordinates are local. Seat numbers and the seating chart stay on the server.
 let viewSeed=(Math.random()*4294967296)>>>0
