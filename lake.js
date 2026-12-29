@@ -1305,11 +1305,13 @@ $('addPerson').onsubmit=async event=>{
  }catch(e){$('addStatus').textContent=e.message}finally{busy=false}
 }
 ;(()=>{
- const button=document.createElement('button'),file=document.createElement('input'),status=document.createElement('p')
- button.type='button';button.textContent='Import guests (.json)'
- file.type='file';file.accept='.json';file.hidden=true
- status.setAttribute('role','status')
- $('addPerson').after(button,file,status)
+ const button=$('importGuests')||document.createElement('button'),file=$('guestFile')||document.createElement('input'),status=$('importStatus')||document.createElement('p')
+ if(!button.isConnected){
+  button.type='button';button.textContent='Import guests (.json)'
+  file.type='file';file.accept='.json';file.hidden=true
+  status.setAttribute('role','status')
+  $('addPerson').before(button,file,status)
+ }
  const allowed=()=>admin&&me==='Renze1'&&$('manage').open
  button.onclick=()=>{if(allowed()&&!busy){file.value='';file.click()}}
  file.onchange=async()=>{
